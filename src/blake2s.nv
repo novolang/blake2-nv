@@ -44,6 +44,7 @@
 // the accessors are constant time with respect to the key and not with
 // respect to their index; and nothing here compares anything.
 
+use std.bits
 use b2param
 
 // ── Sizes ────────────────────────────────────────────────────────────
@@ -254,8 +255,7 @@ fn rotation(i: Int) -> Int []
 // `n` is taken modulo 32.
 //
 // The rotation `blake2b.rotr` is not: a 32-bit rotate has to drop the
-// high half on the way through, and forgetting that is the defect this
-// function exists to have one home for.
+// high half on the way through, which `bits.rotate_right32` does.
 //
 // ```novo
 // use blake2s
@@ -265,12 +265,7 @@ fn rotation(i: Int) -> Int []
 // ```
 pub @tier(embedded)
 fn rotr(x: Int, n: Int) -> Int []
-    let k = n & 31
-    let v = x & B2S_WORD_MASK
-    if k == 0
-        v
-    else
-        mask((v >>> k) | (v << (32 - k)))
+    bits.rotate_right32(x, n)
 
 // `x` masked to 32 bits.
 //
@@ -893,13 +888,13 @@ impl B2sWork
         var vc = self.v[c]
         var vd = self.v[d]
         va = mask(va + vb + x)
-        vd = rotr(vd ^ va, 16)
+        vd = bits.rotate_right32(vd ^ va, 16)
         vc = mask(vc + vd)
-        vb = rotr(vb ^ vc, 12)
+        vb = bits.rotate_right32(vb ^ vc, 12)
         va = mask(va + vb + y)
-        vd = rotr(vd ^ va, 8)
+        vd = bits.rotate_right32(vd ^ va, 8)
         vc = mask(vc + vd)
-        vb = rotr(vb ^ vc, 7)
+        vb = bits.rotate_right32(vb ^ vc, 7)
         self.v[a] = va
         self.v[b] = vb
         self.v[c] = vc

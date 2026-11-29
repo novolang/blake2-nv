@@ -55,6 +55,7 @@
 //     crypto-nv's `digest.ct_eq`, and the README says to take it from
 //     there rather than writing a second one.
 
+use std.bits
 use std.int
 use b2param
 
@@ -269,9 +270,7 @@ fn rotation(i: Int) -> Int []
 // `x` rotated right by `n` bits, over 64.  `n` is taken modulo 64.
 //
 // Public because it is the operation a reader disassembling a
-// disagreement wants to call directly, and because there is no
-// standard-library rotate that is 64-bit by definition rather than by
-// the platform.
+// disagreement wants to call directly; it is `bits.rotate_right`.
 //
 // ```novo
 // use blake2b
@@ -281,11 +280,7 @@ fn rotation(i: Int) -> Int []
 // ```
 pub @tier(embedded)
 fn rotr(x: Int, n: Int) -> Int []
-    let k = n & 63
-    if k == 0
-        x
-    else
-        (x >>> k) | (x << (64 - k))
+    bits.rotate_right(x, n)
 
 // ── Building and reading a state ─────────────────────────────────────
 
@@ -889,13 +884,13 @@ impl B2bWork
         var vc = self.v[c]
         var vd = self.v[d]
         va = int.wrapping_add(int.wrapping_add(va, vb), x)
-        vd = rotr(vd ^ va, 32)
+        vd = bits.rotate_right(vd ^ va, 32)
         vc = int.wrapping_add(vc, vd)
-        vb = rotr(vb ^ vc, 24)
+        vb = bits.rotate_right(vb ^ vc, 24)
         va = int.wrapping_add(int.wrapping_add(va, vb), y)
-        vd = rotr(vd ^ va, 16)
+        vd = bits.rotate_right(vd ^ va, 16)
         vc = int.wrapping_add(vc, vd)
-        vb = rotr(vb ^ vc, 63)
+        vb = bits.rotate_right(vb ^ vc, 63)
         self.v[a] = va
         self.v[b] = vb
         self.v[c] = vc

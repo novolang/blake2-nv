@@ -5,6 +5,13 @@ All notable changes to blake2-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.1 — 2026-11-29
+
+### Changed
+
+- The rounds of `blake2b` call `bits.rotate_right` and the rounds of `blake2s` call `bits.rotate_right32`.  `blake2b.rotr` and `blake2s.rotr` stay public, each a call of the same function, so their names and answers are unchanged; the two bodies shrink by 10 lines.  The probe's image is the same size, 13,980 bytes of flash on `nrf52-qemu`.
+- The toolchain floor is `novo >= 0.26.3`, the release that has `bits.rotate_right32`.
+
 ## 0.1.0 — 2026-10-29
 
 BLAKE2b and BLAKE2s (RFC 7693), plain and keyed, with the salt, the
